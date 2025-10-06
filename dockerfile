@@ -1,5 +1,5 @@
 # Etapa 1: Construcción
-FROM node:18-alpine AS builder
+FROM node:18-alpine3.19 AS builder
 
 # Establecer el directorio de trabajo
 WORKDIR /app
@@ -17,13 +17,17 @@ COPY . .
 RUN npm run build
 
 # Etapa 2: Servir la aplicación
-FROM nginx:stable-alpine
+FROM nginx:1.27.0-alpine
 
 # Copiar los archivos construidos desde la etapa anterior
-COPY --from=builder /app/.next /usr/share/nginx/html
+COPY --from=builder /app/.next/static /usr/share/nginx/html/_next/static
+COPY --from=builder /app/public /usr/share/nginx/html
 
-# Exponer el puerto 80
-EXPOSE 80
+# Copiar configuración personalizada de Nginx si tienes (opcional)
+# COPY nginx.conf /etc/nginx/nginx.conf
+
+# Exponer el puerto 10000
+EXPOSE 10000
 
 # Comando por defecto para iniciar Nginx
-CMD ["npm", "run", "dev"]
+CMD ["nginx", "-g", "daemon off;"]
