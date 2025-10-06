@@ -26,4 +26,4 @@ COPY --from=builder /app/.next /usr/share/nginx/html
 EXPOSE 80
 
 # Comando por defecto para iniciar Nginx
-CMD ["npm", "start"]
+CMD ["npm", "run", "dev"]
