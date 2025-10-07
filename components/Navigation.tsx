@@ -1,12 +1,42 @@
 "use client"
 
-import { ShoppingBag, Palette, User, Menu } from "lucide-react";
+import { ShoppingBag, Palette, User, Menu, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuthStore } from "@/store/authStore";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { LoginDialog } from "@/components/auth/LoginDialog";
+import Link from "next/link";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+  const { user, isAuthenticated, logout } = useAuthStore();
+  const {
+    showLoginDialog,
+    setShowLoginDialog,
+    checkAuthForCustomizer,
+    checkAuthForCart
+  } = useAuthGuard();
+
+  const handleCustomizerClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (checkAuthForCustomizer()) {
+      window.location.href = "/customizer";
+    }
+  };
+
+  const handleCartClick = () => {
+    checkAuthForCart();
+  };
+
+  const handleProfileClick = () => {
+    if (isAuthenticated) {
+      // Aquí podrías abrir un menú de perfil o redirigir a una página de perfil
+      console.log("Abrir perfil");
+    } else {
+      setShowLoginDialog(true);
+    }
+  };
 
   return (
     <>
@@ -14,14 +44,14 @@ const Navigation = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <div className="flex items-center space-x-2">
+            <Link href="/" className="flex items-center space-x-2">
               <div className="hero-gradient p-2 rounded-xl">
                 <Palette className="h-6 w-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-primary to-pink-500 bg-clip-text text-transparent">
                 Extilu
               </span>
-            </div>
+            </Link>
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
@@ -32,8 +62,9 @@ const Navigation = () => {
                 Productos
               </a>
               <a
-                href="/customizer"
-                className="text-foreground/80 hover:text-primary transition-colors"
+                href="#"
+                onClick={handleCustomizerClick}
+                className="text-foreground/80 hover:text-primary transition-colors cursor-pointer"
               >
                 Diseñar 3D
               </a>
@@ -47,15 +78,48 @@ const Navigation = () => {
 
             {/* Action Buttons */}
             <div className="hidden md:flex items-center space-x-4">
+              {isAuthenticated ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleProfileClick}
+                    className="flex items-center space-x-2"
+                  >
+                    {user?.avatar && (
+                      <img
+                        src={user.avatar}
+                        alt={user.name}
+                        className="w-6 h-6 rounded-full"
+                      />
+                    )}
+                    <span>{user?.name}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={logout}
+                  >
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Salir
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowLoginDialog(true)}
+                >
+                  <User className="h-4 w-4 mr-2" />
+                  Iniciar Sesión
+                </Button>
+              )}
+
               <Button
-                variant="ghost"
                 size="sm"
-                onClick={() => setShowLogin(true)}
+                className="hero-gradient text-white"
+                onClick={handleCartClick}
               >
-                <User className="h-4 w-4 mr-2" />
-                Iniciar Sesión
-              </Button>
-              <Button size="sm" className="hero-gradient text-white">
                 <ShoppingBag className="h-4 w-4 mr-2" />
                 Carrito (0)
               </Button>
@@ -82,8 +146,9 @@ const Navigation = () => {
                 Productos
               </a>
               <a
-                href="/customizer"
-                className="block text-foreground/80 hover:text-primary transition-colors"
+                href="#"
+                onClick={handleCustomizerClick}
+                className="block text-foreground/80 hover:text-primary transition-colors cursor-pointer"
               >
                 Diseñar 3D
               </a>
@@ -94,11 +159,33 @@ const Navigation = () => {
                 Cómo Funciona
               </a>
               <div className="flex flex-col space-y-2 pt-4">
-                <Button variant="ghost" size="sm">
-                  <User className="h-4 w-4 mr-2" />
-                  Iniciar Sesión
-                </Button>
-                <Button size="sm" className="hero-gradient text-white">
+                {isAuthenticated ? (
+                  <>
+                    <Button variant="ghost" size="sm" onClick={handleProfileClick}>
+                      <User className="h-4 w-4 mr-2" />
+                      {user?.name}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={logout}>
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Salir
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowLoginDialog(true)}
+                  >
+                    <User className="h-4 w-4 mr-2" />
+                    Iniciar Sesión
+                  </Button>
+                )}
+
+                <Button
+                  size="sm"
+                  className="hero-gradient text-white"
+                  onClick={handleCartClick}
+                >
                   <ShoppingBag className="h-4 w-4 mr-2" />
                   Carrito (0)
                 </Button>
@@ -108,35 +195,14 @@ const Navigation = () => {
         </div>
       </nav>
 
-      {/* Modal Login fuera del nav */}
-      {showLogin && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
-          <div className="bg-card rounded-xl shadow-2xl w-full max-w-md relative flex flex-col items-center">
-            <div className="w-full p-8">
-              <div className="text-center">
-                <h2 className="text-2xl font-bold mb-4">Iniciar Sesión</h2>
-                <p className="text-muted-foreground mb-6">
-                  Accede a tu cuenta para continuar
-                </p>
-                <Button className="w-full mb-4">
-                  Continuar con Google
-                </Button>
-                <Button variant="outline" className="w-full">
-                  Continuar con Email
-                </Button>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute top-3 right-3 text-primary"
-              onClick={() => setShowLogin(false)}
-            >
-              Cerrar
-            </Button>
-          </div>
-        </div>
-      )}
+      {/* Login Dialog */}
+      <LoginDialog
+        open={showLoginDialog}
+        onOpenChange={setShowLoginDialog}
+        onSuccess={() => {
+          console.log("Login successful");
+        }}
+      />
     </>
   );
 };

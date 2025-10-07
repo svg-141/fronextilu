@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Palette, Upload, Truck, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { LoginDialog } from "@/components/auth/LoginDialog";
 
 const steps = [
   {
@@ -33,8 +35,21 @@ const steps = [
 ];
 
 const HowItWorks = () => {
+  const {
+    showLoginDialog,
+    setShowLoginDialog,
+    checkAuthForDesign
+  } = useAuthGuard();
+
+  const handleStartNowClick = () => {
+    if (checkAuthForDesign()) {
+      window.location.href = "/customizer";
+    }
+  };
+
   return (
-    <section id="como-funciona" className="py-20">
+    <>
+      <section id="como-funciona" className="py-20">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <Badge variant="outline" className="mb-4">
@@ -81,15 +96,28 @@ const HowItWorks = () => {
         </div>
 
         <div className="text-center">
-          <Link href="/customizer">
-            <Button size="lg" className="hero-gradient text-white px-8">
-              <Palette className="h-5 w-5 mr-2" />
-              Comenzar Ahora
-            </Button>
-          </Link>
+          <Button
+            size="lg"
+            className="hero-gradient text-white px-8"
+            onClick={handleStartNowClick}
+          >
+            <Palette className="h-5 w-5 mr-2" />
+            Comenzar Ahora
+          </Button>
         </div>
       </div>
-    </section>
+      </section>
+
+      {/* Login Dialog */}
+      <LoginDialog
+        open={showLoginDialog}
+        onOpenChange={setShowLoginDialog}
+        onSuccess={() => {
+          // Redirigir al customizer después del login exitoso
+          window.location.href = "/customizer";
+        }}
+      />
+    </>
   );
 };
 

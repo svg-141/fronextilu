@@ -5,6 +5,8 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Heart, ShoppingCart, Palette } from "lucide-react";
 import Link from "next/link";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { LoginDialog } from "@/components/auth/LoginDialog";
 
 const products = [
   {
@@ -52,8 +54,26 @@ const products = [
 ];
 
 const ProductGrid = () => {
+  const {
+    showLoginDialog,
+    setShowLoginDialog,
+    checkAuthForDesign,
+    checkAuthForCart
+  } = useAuthGuard();
+
+  const handlePersonalizeClick = () => {
+    if (checkAuthForDesign()) {
+      window.location.href = "/customizer";
+    }
+  };
+
+  const handleAddToCartClick = () => {
+    checkAuthForCart();
+  };
+
   return (
-    <section id="productos" className="py-20 bg-muted/30">
+    <>
+      <section id="productos" className="py-20 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <Badge variant="outline" className="mb-4">
@@ -100,16 +120,21 @@ const ProductGrid = () => {
               </CardContent>
 
               <CardFooter className="p-6 pt-0 flex gap-2">
-                <Button className="flex-1" variant="outline">
+                <Button
+                  className="flex-1"
+                  variant="outline"
+                  onClick={handleAddToCartClick}
+                >
                   <ShoppingCart className="h-4 w-4 mr-2" />
                   Agregar
                 </Button>
-                <Link href="/customizer" className="flex-1">
-                  <Button className="w-full hero-gradient text-white">
-                    <Palette className="h-4 w-4 mr-2" />
-                    Personalizar 3D
-                  </Button>
-                </Link>
+                <Button
+                  className="flex-1 hero-gradient text-white"
+                  onClick={handlePersonalizeClick}
+                >
+                  <Palette className="h-4 w-4 mr-2" />
+                  Personalizar 3D
+                </Button>
               </CardFooter>
             </Card>
           ))}
@@ -121,7 +146,18 @@ const ProductGrid = () => {
           </Button>
         </div>
       </div>
-    </section>
+      </section>
+
+      {/* Login Dialog */}
+      <LoginDialog
+        open={showLoginDialog}
+        onOpenChange={setShowLoginDialog}
+        onSuccess={() => {
+          // Redirigir al customizer después del login exitoso
+          window.location.href = "/customizer";
+        }}
+      />
+    </>
   );
 };
 

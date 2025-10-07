@@ -1,10 +1,27 @@
+"use client"
+
 import { Button } from "@/components/ui/button";
 import { Palette, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { LoginDialog } from "@/components/auth/LoginDialog";
 
 export default function Home() {
+  const {
+    showLoginDialog,
+    setShowLoginDialog,
+    checkAuthForDesign
+  } = useAuthGuard();
+
+  const handleCustomizerClick = () => {
+    if (checkAuthForDesign()) {
+      window.location.href = "/customizer";
+    }
+  };
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 flex items-center justify-center">
+    <>
+      <main className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 flex items-center justify-center">
       <div className="container mx-auto px-4 py-8 text-center">
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-center mb-8">
@@ -44,11 +61,14 @@ export default function Home() {
               <p className="text-slate-300 mb-6">
                 Accede directamente al customizador 3D y comienza a crear tu diseño único
               </p>
-              <Link href="/customizer">
-                <Button size="lg" variant="outline" className="w-full">
-                  Empezar a Diseñar
-                </Button>
-              </Link>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full"
+                onClick={handleCustomizerClick}
+              >
+                Empezar a Diseñar
+              </Button>
             </div>
           </div>
 
@@ -57,7 +77,18 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </main>
+      </main>
+
+      {/* Login Dialog */}
+      <LoginDialog
+        open={showLoginDialog}
+        onOpenChange={setShowLoginDialog}
+        onSuccess={() => {
+          // Redirigir al customizer después del login exitoso
+          window.location.href = "/customizer";
+        }}
+      />
+    </>
   );
 }
 
