@@ -1,16 +1,18 @@
 "use client"
 
-import { ShoppingBag, Palette, User, Menu, LogOut } from "lucide-react";
+import { ShoppingBag, Palette, User, Menu, LogOut, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { LoginDialog } from "@/components/auth/LoginDialog";
+import { useTheme } from "@/contexts/ThemeContext";
 import Link from "next/link";
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuthStore();
+  const { theme, toggleTheme, mounted } = useTheme();
   const {
     showLoginDialog,
     setShowLoginDialog,
@@ -55,12 +57,12 @@ const Navigation = () => {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
-              <a
-                href="#productos"
+              <Link
+                href="/productos"
                 className="text-foreground/80 hover:text-primary transition-colors"
               >
                 Productos
-              </a>
+              </Link>
               <a
                 href="#"
                 onClick={handleCustomizerClick}
@@ -68,16 +70,31 @@ const Navigation = () => {
               >
                 Diseñar 3D
               </a>
-              <a
-                href="#como-funciona"
+              <Link
+                href="/landing#como-funciona"
                 className="text-foreground/80 hover:text-primary transition-colors"
               >
                 Cómo Funciona
-              </a>
+              </Link>
             </div>
 
             {/* Action Buttons */}
             <div className="hidden md:flex items-center space-x-4">
+              {mounted && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleTheme}
+                  className="rounded-full w-10 h-10 p-0"
+                >
+                  {theme === 'light' ? (
+                    <Moon className="h-5 w-5" />
+                  ) : (
+                    <Sun className="h-5 w-5" />
+                  )}
+                </Button>
+              )}
+
               {isAuthenticated ? (
                 <>
                   <Button
@@ -139,12 +156,12 @@ const Navigation = () => {
           {/* Mobile Navigation */}
           {isOpen && (
             <div className="md:hidden mt-4 pb-4 space-y-4">
-              <a
-                href="#productos"
+              <Link
+                href="/productos"
                 className="block text-foreground/80 hover:text-primary transition-colors"
               >
                 Productos
-              </a>
+              </Link>
               <a
                 href="#"
                 onClick={handleCustomizerClick}
@@ -152,13 +169,34 @@ const Navigation = () => {
               >
                 Diseñar 3D
               </a>
-              <a
-                href="#como-funciona"
+              <Link
+                href="/landing#como-funciona"
                 className="block text-foreground/80 hover:text-primary transition-colors"
               >
                 Cómo Funciona
-              </a>
+              </Link>
               <div className="flex flex-col space-y-2 pt-4">
+                {mounted && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={toggleTheme}
+                    className="justify-start"
+                  >
+                    {theme === 'light' ? (
+                      <>
+                        <Moon className="h-4 w-4 mr-2" />
+                        Modo Oscuro
+                      </>
+                    ) : (
+                      <>
+                        <Sun className="h-4 w-4 mr-2" />
+                        Modo Claro
+                      </>
+                    )}
+                  </Button>
+                )}
+
                 {isAuthenticated ? (
                   <>
                     <Button variant="ghost" size="sm" onClick={handleProfileClick}>
